@@ -1,7 +1,7 @@
 {
   "name": "ban-discord",
   "version": "1.0.0",
-  "description": "Bot Discord para banir membros offline com confirmação explícita.",
+  "description": "Bot Discord para expulsar membros offline com confirmação explícita.",
   "main": "index.js",
   "scripts": {
     "start": "node index.js"

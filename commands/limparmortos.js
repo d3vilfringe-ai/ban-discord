@@ -1,6 +1,6 @@
 const { PermissionFlagsBits } = require("discord.js");
 
-const BAN_DELAY_MS = 1500;
+const KICK_DELAY_MS = 1500;
 
 function delay(milliseconds) {
   return new Promise((resolve) => setTimeout(resolve, milliseconds));
@@ -20,8 +20,8 @@ async function execute(message) {
     return;
   }
 
-  if (!message.member.permissions.has(PermissionFlagsBits.BanMembers)) {
-    await message.reply("Você precisa da permissão **Banir membros** para usar este comando.");
+  if (!message.member.permissions.has(PermissionFlagsBits.KickMembers)) {
+    await message.reply("Você precisa da permissão **Expulsar membros** para usar este comando.");
     return;
   }
 
@@ -29,53 +29,53 @@ async function execute(message) {
   const offlineMembers = members.filter(
     (member) => member.presence?.status === "offline",
   );
-  const bannableMembers = offlineMembers.filter((member) => member.bannable);
+  const kickableMembers = offlineMembers.filter((member) => member.kickable);
 
   if (!confirmar) {
     await message.reply(
       `Simulação: encontrei **${offlineMembers.size}** membro(s) offline; ` +
-        `**${bannableMembers.size}** podem ser banidos pelo bot. ` +
+        `**${kickableMembers.size}** podem ser expulsos pelo bot. ` +
         "Nenhuma ação foi executada. Use `x!ban --confirmar` para confirmar.",
     );
     return;
   }
 
-  if (bannableMembers.size === 0) {
+  if (kickableMembers.size === 0) {
     await message.reply(
-      `Nenhum membro offline pode ser banido. ` +
+      `Nenhum membro offline pode ser expulso. ` +
         `${offlineMembers.size} membro(s) offline encontrado(s).`,
     );
     return;
   }
 
   await message.reply(
-    `Execução confirmada: iniciando o banimento de ${bannableMembers.size} membro(s) offline.`,
+    `Execução confirmada: iniciando a expulsão de ${kickableMembers.size} membro(s) offline.`,
   );
 
-  let banned = 0;
+  let kicked = 0;
   let failed = 0;
   let attempted = 0;
 
-  for (const member of bannableMembers.values()) {
+  for (const member of kickableMembers.values()) {
     try {
-      await member.ban({
-        reason: `Banimento de membro offline solicitado por ${message.author.tag} (${message.author.id}).`,
-      });
-      banned += 1;
+      await member.kick(
+        `Expulsão de membro offline solicitada por ${message.author.tag} (${message.author.id}).`,
+      );
+      kicked += 1;
     } catch (error) {
       failed += 1;
-      console.error(`Falha ao banir ${member.id}:`, error);
+      console.error(`Falha ao expulsar ${member.id}:`, error);
     }
 
     attempted += 1;
-    if (attempted < bannableMembers.size) {
-      await delay(BAN_DELAY_MS);
+    if (attempted < kickableMembers.size) {
+      await delay(KICK_DELAY_MS);
     }
   }
 
   await message.channel.send(
-    `Concluído: **${banned}** banido(s), **${failed}** falha(s). ` +
-      `${offlineMembers.size - bannableMembers.size} membro(s) offline não eram baníveis pelo bot.`,
+    `Concluído: **${kicked}** expulso(s), **${failed}** falha(s). ` +
+      `${offlineMembers.size - kickableMembers.size} membro(s) offline não podiam ser expulsos pelo bot.`,
   );
 }
 
